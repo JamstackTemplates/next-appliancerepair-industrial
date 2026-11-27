@@ -1,7 +1,8 @@
 {
-  "name": "Jamstacks starter",
-  "description": "A neutral Next.js foundation for Jamstacks websites.",
-  "domain": "",
+  "name": "Brass Dial Appliance Repair",
+  "description": "In-home washer, dryer, fridge, dishwasher and oven repair across the Twin Cities. See the brands we fix, our call-out fees and where to find your model number.",
+  "domain": "next-appliancerepair-industrial.jamstacks.net",
+  "timeZone": "America/Chicago",
   "jamstacks": {
     "siteId": "",
     "cdnUrl": "https://cdn.jamstacks.net"

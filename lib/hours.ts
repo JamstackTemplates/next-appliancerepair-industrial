@@ -9,8 +9,15 @@ export interface OpeningHours {
   /** Exclusive local HH:MM; overnight intervals are deliberately unsupported. */
   closes?: string;
 }
+
+export interface PhoneLineStatus {
+  state: 'open' | 'closed' | 'unknown';
+  label: string;
+}
+
 const clock = /^([01]\d|2[0-3]):[0-5]\d$/;
 const minutes = (value: string) => Number(value.slice(0, 2)) * 60 + Number(value.slice(3));
+
 export function validateHours(hours: readonly OpeningHours[]): void {
   for (const day of DAYS) {
     const matches = hours.filter(entry => entry.day === day);
@@ -23,25 +30,89 @@ export function validateHours(hours: readonly OpeningHours[]): void {
   }
   if (hours.length !== 7) throw new Error('hours: expected seven weekdays');
 }
+
+/** Format 24-hour HH:MM into 12-hour workshop clock string (e.g. "5:30 pm", "7:30 am", "12:00 pm"). */
+export function formatClock12(hhmm: string): string {
+  const hour24 = Number(hhmm.slice(0, 2));
+  const min = hhmm.slice(3, 5);
+  const period = hour24 >= 12 ? 'pm' : 'am';
+  const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
+  return `${hour12}:${min} ${period}`;
+}
+
 /** Browser callers supply the clock; build/static views never compute current availability. */
+export function phoneLineStatus(
+  hours: readonly OpeningHours[],
+  timeZone: string,
+  now = new Date(),
+): PhoneLineStatus {
+  const fallback: PhoneLineStatus = { state: 'unknown', label: 'See phone-line hours' };
+  if (!timeZone) return fallback;
+  validateHours(hours);
+  let parts: Intl.DateTimeFormatPart[];
+  try {
+    parts = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      weekday: 'long',
+      hour: 'numeric',
+      minute: 'numeric',
+      hourCycle: 'h23',
+    }).formatToParts(now);
+  } catch {
+    return fallback;
+  }
+  const part = (type: string) => parts.find(entry => entry.type === type)?.value ?? '';
+  const index = DAYS.indexOf(part('weekday') as Day);
+  if (index < 0) return fallback;
+  const current = Number(part('hour')) * 60 + Number(part('minute'));
+  const today = hours.find(entry => entry.day === DAYS[index])!;
+  if (today.opens && today.closes && current >= minutes(today.opens) && current < minutes(today.closes)) {
+    return { state: 'open', label: `Phone line open, closes ${formatClock12(today.closes)}` };
+  }
+  for (let offset = 0; offset <= 7; offset++) {
+    const day = DAYS[(index + offset) % 7];
+    const entry = hours.find(value => value.day === day)!;
+    if (entry.opens && (offset > 0 || current < minutes(entry.opens))) {
+      return {
+        state: 'closed',
+        label: `Closed, opens ${offset === 0 ? 'today' : day} ${formatClock12(entry.opens)}`,
+      };
+    }
+  }
+  return { state: 'closed', label: 'Closed, see phone-line hours' };
+}
+
+/** Backwards-compatible label helper used by starter tests. */
 export function openingLabel(hours: readonly OpeningHours[], timeZone: string, now = new Date()): string {
   const fallback = 'See opening hours';
   if (!timeZone) return fallback;
   validateHours(hours);
   let parts: Intl.DateTimeFormatPart[];
   try {
-    parts = new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'long', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(now);
-  } catch { return fallback; }
+    parts = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      weekday: 'long',
+      hour: 'numeric',
+      minute: 'numeric',
+      hourCycle: 'h23',
+    }).formatToParts(now);
+  } catch {
+    return fallback;
+  }
   const part = (type: string) => parts.find(entry => entry.type === type)?.value ?? '';
   const index = DAYS.indexOf(part('weekday') as Day);
   if (index < 0) return fallback;
   const current = Number(part('hour')) * 60 + Number(part('minute'));
   const today = hours.find(entry => entry.day === DAYS[index])!;
-  if (today.opens && today.closes && current >= minutes(today.opens) && current < minutes(today.closes)) return `Open now · until ${today.closes}`;
+  if (today.opens && today.closes && current >= minutes(today.opens) && current < minutes(today.closes)) {
+    return `Open now · until ${today.closes}`;
+  }
   for (let offset = 0; offset <= 7; offset++) {
     const day = DAYS[(index + offset) % 7];
     const entry = hours.find(value => value.day === day)!;
-    if (entry.opens && (offset > 0 || current < minutes(entry.opens))) return `Closed · opens ${offset === 0 ? 'today' : day} at ${entry.opens}`;
+    if (entry.opens && (offset > 0 || current < minutes(entry.opens))) {
+      return `Closed · opens ${offset === 0 ? 'today' : day} at ${entry.opens}`;
+    }
   }
   return 'Closed · see opening hours';
 }

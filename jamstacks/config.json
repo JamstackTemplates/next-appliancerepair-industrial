@@ -1,0 +1,19 @@
+{
+  "name": "Brass Dial appliance repair",
+  "description": "A hammertone-enamel and brass workshop theme for appliance repairers: a signature brass program dial that finds the rating plate on eight appliances, a brand-by-appliance inspection sheet, call-out fees on a carbon job ticket with zone rings, live phone-line hours and a Jamstacks contact component for repair enquiries.",
+  "tech": "next",
+  "type": "appliancerepair",
+  "style": "industrial",
+  "internal": false,
+  "components": [
+    "support-form"
+  ],
+  "configFile": "site.config.json",
+  "screenshots": {
+    "light": "jamstacks/home-light.jpg",
+    "dark": "jamstacks/home-dark.jpg",
+    "theme": {
+      "strategy": "media"
+    }
+  }
+}
