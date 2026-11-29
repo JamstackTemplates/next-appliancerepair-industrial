@@ -1,4 +1,5 @@
 import { appliances } from '../../content/appliances';
+import { wordmark } from '../../content/business';
 
 export const DETENT_ANGLES = [-135, -90, -45, 0, 45, 90, 135, 180] as const;
 
@@ -34,6 +35,8 @@ export function BrassDialFace({
   className?: string;
   activeIndex?: number;
 }) {
+  const initials = (wordmark.match(/[\p{L}\p{N}]+/gu) ?? [])
+    .slice(0, 2).map(word => Array.from(word)[0]).join('').toUpperCase();
   const knurlTicks = Array.from({ length: 48 }, (_, i) => i * 7.5);
   const cx = 160;
   const cy = 160;
@@ -187,7 +190,7 @@ export function BrassDialFace({
         <line x1="164" y1="98" x2="164" y2="176" stroke="var(--on-primary)" strokeWidth="1.3" opacity="0.5" />
       </g>
 
-      {/* Center cap with Damion BD monogram */}
+      {/* Center cap with business monogram */}
       <circle cx={cx} cy={cy} r="32" fill="var(--panel)" stroke="var(--ink)" strokeWidth="2.2" />
       <circle cx={cx} cy={cy} r="27" fill="none" stroke="var(--brass)" strokeWidth="1.8" />
       <text
@@ -199,7 +202,7 @@ export function BrassDialFace({
         fontFamily="var(--font-script)"
         fontSize="24"
       >
-        BD
+        {initials}
       </text>
     </svg>
   );

@@ -1,19 +1,12 @@
 import { appliances } from '../content/appliances.ts';
-import { business } from '../content/business.ts';
-import { zones } from '../content/fees.ts';
+import { businessDescription, businessName, mapAddress, openingHours, publicEmail, publicPhone, serviceArea } from '../content/business.ts';
+import { mapSearchUrl } from './maps.ts';
 import { absoluteUrl } from './paths.ts';
 
-/** HomeAndConstructionBusiness schema derived from typed content; omits street address by design. */
+/** HomeAndConstructionBusiness schema using the public workshop map pin. */
 export function businessStructuredData() {
   const url = absoluteUrl('/');
-  const areaServed = zones.flatMap(zone =>
-    zone.areas.map(area => ({
-      '@type': 'Place',
-      name: `${area}, MN`,
-    })),
-  );
-
-  const openingHoursSpecification = business.hours
+  const openingHoursSpecification = openingHours
     .filter(entry => entry.opens && entry.closes)
     .map(entry => ({
       '@type': 'OpeningHoursSpecification',
@@ -38,13 +31,14 @@ export function businessStructuredData() {
   return {
     '@context': 'https://schema.org',
     '@type': 'HomeAndConstructionBusiness',
-    name: business.name,
-    description: business.introduction,
-    email: business.email,
-    ...(business.phone ? { telephone: business.phone } : {}),
+    name: businessName,
+    description: businessDescription,
+    email: publicEmail,
+    ...(publicPhone ? { telephone: publicPhone } : {}),
+    ...(mapAddress ? { hasMap: mapSearchUrl(mapAddress) } : {}),
     ...(url ? { url } : {}),
-    areaServed,
-    openingHoursSpecification,
+    ...(serviceArea ? { areaServed: { '@type': 'Place', name: serviceArea } } : {}),
+    ...(openingHoursSpecification.length ? { openingHoursSpecification } : {}),
     hasOfferCatalog,
   };
 }

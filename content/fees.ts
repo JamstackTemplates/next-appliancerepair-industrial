@@ -160,7 +160,7 @@ export function buildWorkedExample(
 
   return {
     title: 'Dryer with a squealing belt',
-    appliance: 'Dryer · St. Paul (Zone 2)',
+    appliance: zone.areas[0] ? `Dryer · ${zone.areas[0]} (Zone 2)` : 'Dryer · Zone 2',
     zoneName: zone.name,
     lines,
     total,

@@ -1,4 +1,5 @@
-import { business } from '../content/business';
+import { businessName, openingHours, phoneHref, publicEmail, publicPhone, serviceArea, wordmark, wordmarkSuffix } from '../content/business';
+import { workshopAddress } from './workshop-details';
 import { BrassDialLogo } from './art/brass-dial';
 import { Rivet } from './art/workshop-motifs';
 import { SiteLink } from './site-link';
@@ -22,11 +23,13 @@ export function SiteFooter() {
                 <BrassDialLogo className="h-9 w-9 shrink-0" />
                 <div>
                   <p className="font-script text-2xl leading-none text-steel-band-ink">
-                    {business.wordmark}
+                    {wordmark}
                   </p>
-                  <p className="font-mono text-[0.68rem] tracking-[0.16em] text-steel-band-muted uppercase">
-                    {business.stamp} · Twin Cities
-                  </p>
+                  {(wordmarkSuffix || serviceArea) && (
+                    <p className="font-mono text-[0.68rem] tracking-[0.16em] text-steel-band-muted uppercase">
+                      {[wordmarkSuffix, serviceArea].filter(Boolean).join(' · ')}
+                    </p>
+                  )}
                 </div>
               </div>
               <dl className="mt-4 space-y-1.5 font-mono text-xs text-steel-band-ink">
@@ -34,32 +37,35 @@ export function SiteFooter() {
                   <dt className="text-steel-band-muted">EMAIL</dt>
                   <dd>
                     <a
-                      href={`mailto:${business.email}`}
+                      href={`mailto:${publicEmail}`}
                       className="text-brass-hi underline hover:text-steel-band-ink"
                     >
-                      {business.email}
+                      {publicEmail}
                     </a>
                   </dd>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  <dt className="text-steel-band-muted">PHONE</dt>
-                  <dd>
-                    <a
-                      href={`tel:${business.phone.replace(/[^\d+]/g, '')}`}
-                      className="text-steel-band-ink no-underline hover:underline"
-                    >
-                      {business.phone}
-                    </a>
-                  </dd>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <dt className="text-steel-band-muted">HOURS</dt>
-                  <dd>Mon–Fri 07:30–17:30 · Sat 08:00–12:00 · Sun closed</dd>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <dt className="text-steel-band-muted">SHOP</dt>
-                  <dd>{business.landmark}</dd>
-                </div>
+                {publicPhone && (
+                  <div className="flex flex-wrap gap-2">
+                    <dt className="text-steel-band-muted">PHONE</dt>
+                    <dd>
+                      <a href={phoneHref} className="text-steel-band-ink no-underline hover:underline">
+                        {publicPhone}
+                      </a>
+                    </dd>
+                  </div>
+                )}
+                {openingHours.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    <dt className="text-steel-band-muted">HOURS</dt>
+                    <dd><SiteLink href="/contact/#hours" className="text-brass-hi underline">See opening hours</SiteLink></dd>
+                  </div>
+                )}
+                {workshopAddress && (
+                  <div className="flex flex-wrap gap-2">
+                    <dt className="text-steel-band-muted">SHOP</dt>
+                    <dd>{workshopAddress}</dd>
+                  </div>
+                )}
               </dl>
             </div>
           </div>
@@ -121,7 +127,7 @@ export function SiteFooter() {
         </div>
 
         <div className="wrap mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-plate-line/30 pt-6 font-mono text-xs text-steel-band-muted">
-          <p>{business.name} · Sample site for the Jamstacks gallery</p>
+          <p>{businessName} · Sample site for the Jamstacks gallery</p>
           <span title="Made with love by jamstacks.net">
             with <span role="img" aria-label="love">❤️</span>{' '}
             <a

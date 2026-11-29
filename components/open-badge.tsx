@@ -6,12 +6,12 @@ import { site } from '../lib/site';
 
 const NEUTRAL: PhoneLineStatus = {
   state: 'unknown',
-  label: 'Mon–Fri 7:30–5:30 · Sat 8:00–12:00',
+  label: 'See phone-line hours',
 };
 
 /**
  * Live phone-line status badge.
- * Neutral static/no-JS output; browser computes in America/Chicago and refreshes every minute.
+ * Neutral static/no-JS output; browser computes in the configured time zone and refreshes every minute.
  */
 export function OpenBadge({
   hours,

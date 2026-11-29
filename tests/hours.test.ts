@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { business } from '../content/business.ts';
-import { DAYS, openingLabel, phoneLineStatus, validateHours, type OpeningHours } from '../lib/hours.ts';
+import { DAYS, openingLabel, parseOpeningHours, phoneLineStatus, validateHours, type OpeningHours } from '../lib/hours.ts';
 
 const hours: OpeningHours[] = DAYS.map(day => day === 'Monday' ? { day } : { day, opens: '09:00', closes: '17:00' });
 const at = (date: string, zone = 'America/New_York') => openingLabel(hours, zone, new Date(date));
@@ -37,9 +36,19 @@ test('invalid/incomplete/overnight intervals name the weekday to fix', () => {
   assert.throws(() => validateHours(hours.map(x => x.day === 'Tuesday' ? { ...x, closes: undefined } : x)), /Tuesday/);
 });
 
-const chicago = (iso: string) => phoneLineStatus(business.hours, 'America/Chicago', new Date(iso));
+const repairHours = parseOpeningHours('Mo-Fr 07:30–17:30; Sa 08:00–12:00');
+const chicago = (iso: string) => phoneLineStatus(repairHours, 'America/Chicago', new Date(iso));
 
-test('Brass Dial phone-line boundaries in America/Chicago', () => {
+test('opening schedules accept projected day-by-day hours and an empty schedule', () => {
+  assert.deepEqual(parseOpeningHours(''), []);
+  const projected = parseOpeningHours('Mo 08:30–17:00; We 10:00–18:30');
+  assert.deepEqual(projected[0], { day: 'Monday', opens: '08:30', closes: '17:00' });
+  assert.deepEqual(projected[1], { day: 'Tuesday' });
+  assert.deepEqual(projected[2], { day: 'Wednesday', opens: '10:00', closes: '18:30' });
+  assert.throws(() => parseOpeningHours('Mo-Tu 08:30–17:00; Tu 10:00–18:30'), /Tuesday/);
+});
+
+test('Phone-line boundaries in America/Chicago', () => {
   // Friday Nov 20, 2026 (CST, UTC-6): 17:29 open, 17:30 closed -> opens Saturday 8:00 am
   assert.deepEqual(chicago('2026-11-20T23:29:00Z'), {
     state: 'open',
@@ -77,7 +86,7 @@ test('Brass Dial phone-line boundaries in America/Chicago', () => {
   });
 });
 
-test('Brass Dial hours across March and November America/Chicago DST transitions', () => {
+test('Phone-line hours across March and November America/Chicago DST transitions', () => {
   // Spring forward: Sunday March 8, 2026 (CST -> CDT, UTC-5).
   // Saturday March 7 (CST, UTC-6): 08:00 local = 14:00Z, 12:00 local = 18:00Z
   assert.equal(chicago('2026-03-07T14:00:00Z').state, 'open');

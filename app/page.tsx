@@ -10,8 +10,7 @@ import {
   StepsRailSection,
   type VisitStep,
 } from '../components/home-sections';
-import { business } from '../content/business';
-import { lowestCallOut } from '../content/fees';
+import { enquiryIntroduction, headline, introduction, openingHours, publicPhone } from '../content/business';
 import { absoluteUrl } from '../lib/paths';
 import { businessStructuredData, jsonLd } from '../lib/structured-data';
 
@@ -30,7 +29,7 @@ const VISIT_STEPS: readonly VisitStep[] = [
     numeral: '02',
     title: 'We reply with a visit window',
     detail:
-      'We confirm whether we cover your model and offer weekday or Saturday morning windows by email or phone.',
+      'We confirm whether we cover your model and offer available visit windows.',
   },
   {
     numeral: '03',
@@ -56,13 +55,8 @@ export default function HomePage() {
 
       <Hero>
         <Hero.Status />
-        <Hero.Heading>
-          Washers, dryers, fridges and ovens fixed in your kitchen, not hauled to the curb.
-        </Hero.Heading>
-        <Hero.Lead>
-          In-home repairs across the Twin Cities for 14 major brands. Call-out from ${lowestCallOut},
-          with the first 30 minutes of diagnosis included.
-        </Hero.Lead>
+        <Hero.Heading>{headline || 'In-home appliance repair'}</Hero.Heading>
+        <Hero.Lead>{introduction}</Hero.Lead>
         <Hero.Actions
           primaryLabel="Send a repair enquiry"
           secondaryLabel="Find your model number"
@@ -103,13 +97,13 @@ export default function HomePage() {
       />
 
       <HoursAreaSection
-        eyebrow="MINNEAPOLIS SHOP · TWIN CITIES RINGS"
-        heading="Phone line and service area"
+        eyebrow="WORKSHOP & SERVICE COVERAGE"
+        heading={publicPhone ? 'Phone line and service area' : openingHours.length ? 'Opening hours and service area' : 'Service area'}
       />
 
       <ClosingCta
         heading="Tell us the brand, the model and what it’s doing."
-        note={business.enquiries.introduction}
+        note={enquiryIntroduction}
         buttonLabel="Send a repair enquiry"
       />
     </>

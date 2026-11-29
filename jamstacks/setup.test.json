@@ -1,0 +1,29 @@
+{
+  "domain": "elan-rivet-repair.example",
+  "values": {
+    "name": "Élan & Rivet Appliance Repair",
+    "timeZone": "America/Toronto",
+    "description": "In-home appliance diagnosis and repair for households across Montréal and Laval.",
+    "headline": "In-home appliance repair across Montréal & Laval",
+    "introduction": "Our Montréal workshop repairs washers, dryers, fridges & ovens in your home. We explain your options and quote the repair before starting.",
+    "email": "atelier@elan-rivet-repair.example",
+    "phone": "+1 514 555 0176",
+    "serviceArea": "Montréal & Laval",
+    "address": {
+      "streetAddress": "2400 rue du Rivet, atelier 4",
+      "addressLocality": "Montréal",
+      "addressRegion": "QC",
+      "postalCode": "H2K 3T1",
+      "addressCountry": "CA"
+    },
+    "hours": {
+      "monday": "08:30–17:00",
+      "tuesday": "08:30–17:00",
+      "wednesday": "10:00–18:30",
+      "thursday": "08:30–17:00",
+      "friday": "08:30–15:30",
+      "saturday": "",
+      "sunday": ""
+    }
+  }
+}

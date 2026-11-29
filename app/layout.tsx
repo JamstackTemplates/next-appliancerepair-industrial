@@ -9,31 +9,31 @@ import { ThemeProvider } from 'jamstacks';
 import { ThemeScript } from 'jamstacks/server';
 import { SiteHeader } from '../components/site-header';
 import { SiteFooter } from '../components/site-footer';
-import { business } from '../content/business';
+import { businessDescription, businessName } from '../content/business';
 import { site } from '../lib/site';
 import './tailwind.input.css';
 
 export const metadata: Metadata = {
-  title: { default: business.name, template: `%s — ${business.name}` },
-  description: site.description || business.introduction,
+  title: { default: businessName, template: `%s — ${businessName}` },
+  description: businessDescription,
   ...(site.url ? { metadataBase: new URL(`${site.url}/`) } : {}),
   openGraph: {
     type: 'website',
-    siteName: business.name,
-    title: business.name,
-    description: site.description || business.introduction,
+    siteName: businessName,
+    title: businessName,
+    description: businessDescription,
     images: [
       {
-        url: '/og.png',
+        url: '/hero-light.webp',
         width: 1200,
-        height: 630,
-        alt: `${business.name} — in-home appliance repair across the Twin Cities`,
+        height: 896,
+        alt: 'Illustration of an appliance repair workbench',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    images: ['/og.png'],
+    images: ['/hero-light.webp'],
   },
 };
 

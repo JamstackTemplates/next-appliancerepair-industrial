@@ -11,7 +11,7 @@ import { absoluteUrl } from '../../lib/paths';
 export const metadata: Metadata = {
   title: 'Appliances & brands',
   description:
-    'Check the eight household appliances we repair in-home across the Twin Cities and filter our 14 supported brands.',
+    'Check the eight household appliances we repair in-home and filter our 14 supported brands.',
   alternates: { canonical: absoluteUrl('/appliances/') },
 };
 

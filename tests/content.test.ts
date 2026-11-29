@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { appliances, notServiced } from '../content/appliances.ts';
 import { brands, brandsForAppliance } from '../content/brands.ts';
-import { business } from '../content/business.ts';
+import { businessDescription, businessName, introduction, mapAddress, openingHours, publicEmail, publicPhone, serviceArea } from '../content/business.ts';
 import { buildWorkedExample, charges, workedExample, zones } from '../content/fees.ts';
 import { validateHours } from '../lib/hours.ts';
+import { mapSearchUrl } from '../lib/maps.ts';
 import { businessStructuredData, jsonLd } from '../lib/structured-data.ts';
 
 const URL_SAFE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -18,18 +19,12 @@ function assertUniqueIds(items: readonly { id: string }[], collection: string) {
   }
 }
 
-test('business content has actionable required fields and valid hours', () => {
-  for (const key of ['name', 'wordmark', 'stamp', 'tagline', 'introduction', 'email', 'phone', 'landmark', 'mapQuery'] as const) {
-    assert.ok(business[key].trim(), `business.${key}: required`);
-  }
-  assert.match(business.email, /^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'business.email: valid public email required');
-  assert.ok(business.enquiries.title.trim(), 'business.enquiries.title: required');
-  assert.ok(business.enquiries.introduction.trim(), 'business.enquiries.introduction: required');
-  assert.ok(business.enquiries.usefulToInclude.length >= 5, 'business.enquiries.usefulToInclude: include message guidance');
-  for (const tip of business.enquiries.usefulToInclude) {
-    assert.ok(tip.trim(), 'business.enquiries.usefulToInclude: empty tip');
-  }
-  assert.doesNotThrow(() => validateHours(business.hours));
+test('business content has actionable required fields and valid optional hours', () => {
+  assert.ok(businessName.trim(), 'business name is required');
+  assert.ok(businessDescription.trim(), 'business description is required');
+  assert.ok(introduction.trim(), 'homepage introduction is required');
+  assert.match(publicEmail, /^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'valid public email required');
+  if (openingHours.length) assert.doesNotThrow(() => validateHours(openingHours));
 });
 
 test('appliances have unique URL-safe IDs, short dial labels, faults and valid hotspots', () => {
@@ -102,7 +97,6 @@ test('fees, zones and charges have unique IDs, whole-dollar prices, unique areas
       Number.isInteger(zone.callOut) && zone.callOut >= 0,
       `zone "${zone.id}": callOut (${zone.callOut}) must be a non-negative whole dollar`,
     );
-    assert.ok(zone.areas.length > 0, `zone "${zone.id}": must list at least one area`);
     for (const area of zone.areas) {
       const normalized = area.trim().toLowerCase();
       assert.ok(normalized, `zone "${zone.id}": empty area`);
@@ -139,19 +133,19 @@ test('fees, zones and charges have unique IDs, whole-dollar prices, unique areas
   assert.equal(altered.total, 109 + 2 * 40 + 28, 'buildWorkedExample must derive total from fee inputs');
 });
 
-test('structured data is HomeAndConstructionBusiness derived from content without street address', () => {
+test('structured data uses the configured identity and omits blank optional details', () => {
   const schema = businessStructuredData();
   assert.equal(schema['@type'], 'HomeAndConstructionBusiness');
-  assert.equal(schema.name, business.name);
-  assert.equal(schema.email, business.email);
-  assert.equal(schema.telephone, business.phone);
-  assert.equal('address' in schema, false, 'schema must not include a street address');
-  assert.equal(schema.openingHoursSpecification.length, 6, 'Monday-Saturday should be emitted as 6 open days');
-  assert.equal(
-    schema.areaServed.length,
-    zones.reduce((sum, z) => sum + z.areas.length, 0),
-    'areaServed must derive from all zone areas',
-  );
+  assert.equal(schema.name, businessName);
+  assert.equal(schema.description, businessDescription);
+  assert.equal(schema.email, publicEmail);
+  assert.equal(schema.telephone, publicPhone || undefined);
+  assert.equal(schema.hasMap, mapAddress ? mapSearchUrl(mapAddress) : undefined);
+  assert.equal('address' in schema, false, 'the workshop map can point to a landmark');
+  assert.deepEqual(schema.areaServed, serviceArea ? { '@type': 'Place', name: serviceArea } : undefined);
+  assert.deepEqual(schema.openingHoursSpecification?.map(({ dayOfWeek, opens, closes }) => ({
+    day: dayOfWeek, opens, closes,
+  })) ?? [], openingHours.filter(({ opens, closes }) => opens && closes));
   assert.equal(schema.hasOfferCatalog.itemListElement.length, appliances.length);
 });
 

@@ -1,5 +1,5 @@
 import { DarkModeToggle } from 'jamstacks';
-import { business } from '../content/business';
+import { openingHours, phoneHref, publicPhone, wordmark, wordmarkSuffix } from '../content/business';
 import { BrassDialLogo } from './art/brass-dial';
 import { IconPhone } from './art/workshop-motifs';
 import { MobileNav, type NavItem } from './mobile-nav';
@@ -14,8 +14,6 @@ const NAV_ITEMS: readonly NavItem[] = [
 ];
 
 export function SiteHeader() {
-  const telHref = `tel:${business.phone.replace(/[^\d+]/g, '')}`;
-
   return (
     <header className="hammertone-panel sticky top-0 z-40 border-x-0 border-t-0 border-b-2 border-steel-deep">
       <div className="wrap flex min-h-18 items-center justify-between gap-3 py-2">
@@ -27,11 +25,13 @@ export function SiteHeader() {
           <BrassDialLogo className="h-9 w-9 shrink-0 transition-transform duration-200 group-hover:rotate-12" />
           <span className="flex flex-col leading-none">
             <span className="font-script text-[1.65rem] leading-none text-ink">
-              {business.wordmark}
+              {wordmark}
             </span>
-            <span className="font-display text-[0.72rem] font-extrabold tracking-[0.2em] text-muted uppercase">
-              {business.stamp}
-            </span>
+            {wordmarkSuffix && (
+              <span className="font-display text-[0.72rem] font-extrabold tracking-[0.2em] text-muted uppercase">
+                {wordmarkSuffix}
+              </span>
+            )}
           </span>
         </SiteLink>
 
@@ -51,21 +51,25 @@ export function SiteHeader() {
 
         {/* Right utility strip: phone + lamp, dark toggle, CTA */}
         <div className="flex items-center gap-2.5 sm:gap-3">
-          <a
-            href={telHref}
-            className="hidden items-center gap-2 rounded-ui border border-plate-line bg-paper px-2.5 py-1.5 font-mono text-xs font-bold text-ink no-underline hover:border-steel-deep xl:inline-flex"
-          >
-            <HeaderPhoneLamp hours={business.hours} />
-            <span>{business.phone}</span>
-          </a>
+          {publicPhone && (
+            <>
+              <a
+                href={phoneHref}
+                className="hidden items-center gap-2 rounded-ui border border-plate-line bg-paper px-2.5 py-1.5 font-mono text-xs font-bold text-ink no-underline hover:border-steel-deep xl:inline-flex"
+              >
+                {openingHours.length > 0 && <HeaderPhoneLamp hours={openingHours} />}
+                <span>{publicPhone}</span>
+              </a>
 
-          <a
-            href={telHref}
-            aria-label={`Call ${business.phone}`}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-ui border border-steel-deep bg-panel text-ink lg:hidden"
-          >
-            <IconPhone className="h-4 w-4" />
-          </a>
+              <a
+                href={phoneHref}
+                aria-label={`Call ${publicPhone}`}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-ui border border-steel-deep bg-panel text-ink lg:hidden"
+              >
+                <IconPhone className="h-4 w-4" />
+              </a>
+            </>
+          )}
 
           <DarkModeToggle />
 
@@ -75,7 +79,7 @@ export function SiteHeader() {
 
           <MobileNav
             items={NAV_ITEMS}
-            phone={business.phone}
+            phone={publicPhone}
             ctaLabel="Send a repair enquiry"
           />
         </div>

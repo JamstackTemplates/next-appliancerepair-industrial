@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react';
 import { appliances } from '../content/appliances';
 import { brands } from '../content/brands';
-import { business } from '../content/business';
+import { openingHours, phoneHref, publicPhone, serviceArea } from '../content/business';
 import { charges, feeNotes, lowestCallOut, zones } from '../content/fees';
-import { formatClock12 } from '../lib/hours';
 import { ApplianceElevation, AppliancePictogram } from './art/appliance-art';
 import { HeroWorkshop } from './art/hero-workshop';
 import { BrassDialFace } from './art/brass-dial';
@@ -17,6 +16,7 @@ import {
 } from './art/workshop-motifs';
 import { OpenBadge } from './open-badge';
 import { SiteLink } from './site-link';
+import { workshopAddress, WorkshopHours } from './workshop-details';
 
 /* ============================================================================
  * 1. HERO: Asymmetric split (1440px) & compact first screen (390px)
@@ -43,25 +43,31 @@ function HeroRoot({ children }: { children: ReactNode }) {
 }
 
 function HeroStatus() {
+  const hasPhoneHours = Boolean(publicPhone && openingHours.length);
+
   return (
     <div className="mb-2 flex flex-wrap items-center gap-2 sm:mb-3 sm:gap-3">
-      <IndicatorLampRow label="IN-HOME WORKSHOP · TWIN CITIES" litCount={2} className="hidden sm:inline-flex" />
-      <span className="hidden text-plate-line sm:inline" aria-hidden="true">|</span>
-      <OpenBadge hours={business.hours} className="text-ink" />
+      <IndicatorLampRow label={serviceArea ? 'IN-HOME WORKSHOP · ' + serviceArea : 'IN-HOME WORKSHOP'} litCount={2} className={hasPhoneHours ? 'hidden sm:inline-flex' : ''} />
+      {hasPhoneHours && (
+        <>
+          <span className="hidden text-plate-line sm:inline" aria-hidden="true">|</span>
+          <OpenBadge hours={openingHours} className="text-ink" />
+        </>
+      )}
     </div>
   );
 }
 
 function HeroHeading({ children }: { children: ReactNode }) {
   return (
-    <h1 className="display-heading text-[clamp(2.2rem,6.3vw,5.1rem)] text-ink">
+    <h1 className="display-heading text-[clamp(2.2rem,6.3vw,5.1rem)] wrap-anywhere text-ink">
       {children}
     </h1>
   );
 }
 
 function HeroLead({ children }: { children: ReactNode }) {
-  return <p className="mt-2.5 max-w-xl text-sm text-muted sm:mt-4 sm:text-lg">{children}</p>;
+  return <p className="mt-2.5 max-w-xl text-sm whitespace-pre-line text-muted sm:mt-4 sm:text-lg">{children}</p>;
 }
 
 function HeroActions({
@@ -296,9 +302,11 @@ export function CostsTicketSection({
                   <div key={zone.id} className="flex items-baseline justify-between gap-4 py-3">
                     <div>
                       <dt className="font-bold text-ink">{zone.name}</dt>
-                      <dd className="mt-0.5 font-sans text-xs text-muted">
-                        {zone.areas.slice(0, 3).join(', ')} + more
-                      </dd>
+                      {zone.areas.length > 0 && (
+                        <dd className="mt-0.5 font-sans text-xs text-muted">
+                          {zone.areas.slice(0, 3).join(', ')}{zone.areas.length > 3 && ' + more'}
+                        </dd>
+                      )}
                     </div>
                     <dd className="text-lg font-bold text-primary dark:text-brass-ink">
                       ${zone.callOut}
@@ -470,6 +478,8 @@ export function HoursAreaSection({
   eyebrow: string;
   heading: ReactNode;
 }) {
+  const hasWorkshopDetails = Boolean(publicPhone || openingHours.length || workshopAddress);
+
   return (
     <section className="wrap pb-16">
       <IndicatorLampRow label={eyebrow} litCount={2} />
@@ -478,58 +488,46 @@ export function HoursAreaSection({
       </h2>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
-        {/* Left panel: B612 schedule readout + live OpenBadge + workshop landmark */}
-        <div className="hammertone-panel relative p-6 sm:p-8 lg:col-span-6">
-          <ScrewHead className="pointer-events-none absolute top-3 right-3 h-3.5 w-3.5 opacity-75 print-hide-art" angle={-25} />
-          <p className="stamp-label text-muted">PHONE LINE &amp; VISIT WINDOWS</p>
-          <div className="mt-3 rounded-ui border border-plate-line bg-paper px-3.5 py-2.5">
-            <OpenBadge hours={business.hours} className="text-ink" />
-          </div>
+        {hasWorkshopDetails && (
+          <div className="hammertone-panel relative p-6 sm:p-8 lg:col-span-6">
+            <ScrewHead className="pointer-events-none absolute top-3 right-3 h-3.5 w-3.5 opacity-75 print-hide-art" angle={-25} />
+            {openingHours.length > 0 && (
+              <p className="stamp-label text-muted">{publicPhone ? 'Phone line & hours' : 'Opening hours'}</p>
+            )}
+            <WorkshopHours />
 
-          <dl className="mt-5 divide-y divide-plate-line font-mono text-sm">
-            {business.hours.map(entry => (
-              <div key={entry.day} className="flex items-center justify-between py-2">
-                <dt className="font-bold text-ink">{entry.day}</dt>
-                <dd className={entry.opens ? 'text-ink' : 'text-muted'}>
-                  {entry.opens && entry.closes
-                    ? `${formatClock12(entry.opens)} – ${formatClock12(entry.closes)}`
-                    : 'Closed'}
-                </dd>
+            {(workshopAddress || publicPhone) && (
+              <div className="mt-5 border-t border-plate-line pt-4 text-sm text-muted">
+                {workshopAddress && (
+                  <>
+                    <p className="font-mono text-xs font-bold text-ink uppercase">Workshop location</p>
+                    <div className="mt-1">{workshopAddress}</div>
+                  </>
+                )}
+                {publicPhone && (
+                  <p className="mt-2 font-mono text-xs">
+                    Phone: <a href={phoneHref} className="text-link">{publicPhone}</a>
+                  </p>
+                )}
               </div>
-            ))}
-          </dl>
-
-          <div className="mt-5 border-t border-plate-line pt-4 text-sm text-muted">
-            <p className="font-mono text-xs font-bold text-ink uppercase">Parts counter &amp; shop</p>
-            <p className="mt-1">{business.landmark}</p>
-            <p className="mt-2 font-mono text-xs">
-              Phone:{' '}
-              <a
-                href={`tel:${business.phone.replace(/[^\d+]/g, '')}`}
-                className="text-link"
-              >
-                {business.phone}
-              </a>
-            </p>
+            )}
           </div>
-        </div>
+        )}
 
         {/* Right panel: Zone Rings diagram */}
-        <div className="hammertone-panel relative flex flex-col justify-between p-6 sm:p-8 lg:col-span-6">
+        <div className={`hammertone-panel relative flex flex-col justify-between p-6 sm:p-8 ${hasWorkshopDetails ? 'lg:col-span-6' : 'lg:col-span-12'}`}>
           <ScrewHead className="pointer-events-none absolute top-3 right-3 h-3.5 w-3.5 opacity-75 print-hide-art" angle={44} />
           <div>
             <p className="stamp-label text-muted">SERVICE AREA RINGS</p>
-            <p className="mt-1 text-sm text-muted">
-              Measured from our Minneapolis workshop near the Stone Arch Bridge.
-            </p>
+            {serviceArea && <p className="mt-1 text-sm text-muted">In-home repairs across {serviceArea}.</p>}
           </div>
           <div className="my-4">
             <ZoneRingsDiagram className="mx-auto w-full max-w-md" />
           </div>
           <div className="flex items-center justify-between border-t border-plate-line pt-3 text-sm">
-            <span className="text-muted">Outside Zone 3? Ask with your town.</span>
+            <span className="text-muted">Send your postal code to check coverage.</span>
             <SiteLink href="/fees/" className="font-mono text-xs font-bold text-link uppercase">
-              Full zone list →
+              Fees &amp; zones →
             </SiteLink>
           </div>
         </div>

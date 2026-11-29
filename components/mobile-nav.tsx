@@ -56,12 +56,14 @@ export function MobileNav({
               ))}
             </nav>
             <div className="mt-4 flex flex-col gap-3">
-              <a
-                href={`tel:${phone.replace(/[^\d+]/g, '')}`}
-                className="font-mono text-sm font-bold text-ink no-underline"
-              >
-                Phone: {phone}
-              </a>
+              {phone && (
+                <a
+                  href={`tel:${phone.replace(/[^\d+]/g, '')}`}
+                  className="font-mono text-sm font-bold text-ink no-underline"
+                >
+                  Phone: {phone}
+                </a>
+              )}
               <SiteLink
                 href="/contact/"
                 onClick={() => setOpen(false)}

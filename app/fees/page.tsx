@@ -3,13 +3,14 @@ import { DiagnosisClockDiagram, ZoneRingsDiagram } from '../../components/art/wo
 import { IndicatorLampRow, PerforatedBand, Rivet } from '../../components/art/workshop-motifs';
 import { ClosingCta } from '../../components/closing-cta';
 import { PageHead } from '../../components/page-head';
+import { businessName, serviceArea } from '../../content/business';
 import { charges, feeNotes, formatDollars, workedExample, zones } from '../../content/fees';
 import { absoluteUrl } from '../../lib/paths';
 
 export const metadata: Metadata = {
   title: 'Fees & service zones',
   description:
-    'Open call-out fees across three Twin Cities rings, what the first 30 minutes of diagnosis covers, labour rates and a worked repair example.',
+    'Open call-out fees for three service zones, what the first 30 minutes of diagnosis covers, labour rates and a worked repair example.',
   alternates: { canonical: absoluteUrl('/fees/') },
 };
 
@@ -34,6 +35,7 @@ const FEE_QUESTIONS = [
 
 export default function FeesPage() {
   const labourCharge = charges.find(c => c.id === 'labour')!;
+  const coveredZones = zones.filter(zone => zone.areas.length > 0);
 
   return (
     <>
@@ -57,7 +59,7 @@ export default function FeesPage() {
               <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-steel-deep pb-4">
                 <div>
                   <p className="font-mono text-xs font-bold tracking-[0.14em] text-muted uppercase">
-                    BRASS DIAL SERVICE DOCKET · CALL-OUT SCHEDULE
+                    {businessName} · Call-out schedule
                   </p>
                   <h2 id="job-ticket-heading" className="display-heading mt-1 text-4xl text-ink sm:text-5xl">
                     Call-out fees by zone
@@ -71,7 +73,7 @@ export default function FeesPage() {
                   <thead>
                     <tr className="border-b border-steel-deep text-left text-xs text-muted uppercase">
                       <th scope="col" className="py-2.5 pr-4">Zone</th>
-                      <th scope="col" className="py-2.5 pr-4">Coverage</th>
+                      {coveredZones.length > 0 && <th scope="col" className="py-2.5 pr-4">Coverage</th>}
                       <th scope="col" className="py-2.5 text-right">Call-out</th>
                     </tr>
                   </thead>
@@ -81,9 +83,11 @@ export default function FeesPage() {
                         <th scope="row" className="py-3.5 pr-4 text-left font-bold text-ink">
                           {zone.name}
                         </th>
-                        <td className="py-3.5 pr-4 font-sans text-sm text-muted">
-                          {zone.areas.join(', ')}
-                        </td>
+                        {coveredZones.length > 0 && (
+                          <td className="py-3.5 pr-4 font-sans text-sm text-muted">
+                            {zone.areas.join(', ') || 'Ask about coverage'}
+                          </td>
+                        )}
                         <td className="py-3.5 text-right text-lg font-bold text-primary dark:text-brass-ink">
                           ${zone.callOut}
                         </td>
@@ -98,7 +102,7 @@ export default function FeesPage() {
                   <strong className="text-ink">Included in every call-out:</strong>{' '}
                   {feeNotes.callOutCovers}
                 </p>
-                <p className="mt-1.5">{feeNotes.outsideZone3}</p>
+                {coveredZones.length > 0 && <p className="mt-1.5">{feeNotes.outsideZone3}</p>}
               </div>
             </div>
           </div>
@@ -109,27 +113,39 @@ export default function FeesPage() {
       <PerforatedBand>
         <div className="wrap grid items-center gap-10 lg:grid-cols-12">
           <div className="hammertone-panel p-5 sm:p-7 lg:col-span-7">
-            <IndicatorLampRow label="RINGS FROM STONE ARCH BRIDGE" litCount={2} />
+            <IndicatorLampRow label="CALL-OUT ZONES" litCount={2} />
             <ZoneRingsDiagram className="mx-auto mt-4 w-full max-w-lg" />
           </div>
 
           <div className="space-y-4 lg:col-span-5">
-            <h2 className="display-heading text-[clamp(2.2rem,4.5vw,3.4rem)] text-ink">
-              Areas in each ring
-            </h2>
-            {zones.map(zone => (
-              <div key={zone.id} className="hammertone-panel p-4">
-                <div className="flex items-baseline justify-between gap-2 border-b border-plate-line pb-2">
-                  <h3 className="font-mono text-xs font-bold tracking-wider text-ink uppercase">
-                    {zone.name}
-                  </h3>
-                  <span className="font-mono text-sm font-bold text-primary dark:text-brass-ink">
-                    ${zone.callOut}
-                  </span>
-                </div>
-                <p className="mt-2 text-sm text-muted">{zone.areas.join(' · ')}</p>
-              </div>
-            ))}
+            {coveredZones.length ? (
+              <>
+                <h2 className="display-heading text-[clamp(2.2rem,4.5vw,3.4rem)] text-ink">
+                  Areas in each ring
+                </h2>
+                {coveredZones.map(zone => (
+                  <div key={zone.id} className="hammertone-panel p-4">
+                    <div className="flex items-baseline justify-between gap-2 border-b border-plate-line pb-2">
+                      <h3 className="font-mono text-xs font-bold tracking-wider text-ink uppercase">
+                        {zone.name}
+                      </h3>
+                      <span className="font-mono text-sm font-bold text-primary dark:text-brass-ink">
+                        ${zone.callOut}
+                      </span>
+                    </div>
+                    <p className="mt-2 text-sm text-muted">{zone.areas.join(' · ')}</p>
+                  </div>
+                ))}
+              </>
+            ) : (
+              <>
+                <h2 className="display-heading text-[clamp(2.2rem,4.5vw,3.4rem)] text-ink">
+                  Check your service zone
+                </h2>
+                {serviceArea && <p className="text-sm text-muted">In-home repairs across {serviceArea}.</p>}
+                <p className="text-sm text-muted">{feeNotes.outsideZone3}</p>
+              </>
+            )}
           </div>
         </div>
       </PerforatedBand>

@@ -1,0 +1,451 @@
+{
+  "schema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "name",
+      "description",
+      "introduction",
+      "email"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "title": "Website title",
+        "maxLength": 100
+      },
+      "timeZone": {
+        "type": "string",
+        "title": "Time zone",
+        "maxLength": 80,
+        "format": "time-zone",
+        "ui": {
+          "widget": "time-zone"
+        }
+      },
+      "description": {
+        "type": "string",
+        "title": "Search description",
+        "maxLength": 300,
+        "description": "Used in search and link previews.",
+        "ui": {
+          "widget": "textarea"
+        }
+      },
+      "headline": {
+        "type": "string",
+        "title": "Homepage headline",
+        "maxLength": 120,
+        "description": "The main heading visitors see on your homepage."
+      },
+      "introduction": {
+        "type": "string",
+        "title": "Homepage introduction",
+        "maxLength": 500,
+        "description": "Tell visitors about your appliance repair business.",
+        "ui": {
+          "widget": "textarea"
+        }
+      },
+      "email": {
+        "type": "string",
+        "title": "Public email",
+        "maxLength": 254,
+        "format": "email",
+        "ui": {
+          "autocomplete": "email"
+        }
+      },
+      "phone": {
+        "type": "string",
+        "title": "Public phone",
+        "maxLength": 32,
+        "format": "tel",
+        "ui": {
+          "autocomplete": "tel"
+        }
+      },
+      "serviceArea": {
+        "type": "string",
+        "title": "Service area",
+        "maxLength": 100,
+        "description": "The area you serve, such as Greater Montréal."
+      },
+      "address": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "title": "Public workshop location",
+        "description": "Enter a public workshop address or landmark to show it on the website and map.",
+        "additionalProperties": false,
+        "properties": {
+          "streetAddress": {
+            "type": "string",
+            "title": "Street address or landmark",
+            "maxLength": 150,
+            "ui": {
+              "autocomplete": "street-address"
+            }
+          },
+          "addressLocality": {
+            "type": "string",
+            "title": "Town or city",
+            "maxLength": 100,
+            "ui": {
+              "autocomplete": "address-level2"
+            }
+          },
+          "addressRegion": {
+            "type": "string",
+            "title": "Region",
+            "maxLength": 100,
+            "ui": {
+              "autocomplete": "address-level1"
+            }
+          },
+          "postalCode": {
+            "type": "string",
+            "title": "Postcode",
+            "maxLength": 30,
+            "ui": {
+              "autocomplete": "postal-code"
+            }
+          },
+          "addressCountry": {
+            "type": "string",
+            "title": "Country code",
+            "maxLength": 2,
+            "format": "country-code",
+            "ui": {
+              "autocomplete": "country",
+              "placeholder": "US"
+            }
+          }
+        },
+        "required": [
+          "streetAddress",
+          "addressLocality",
+          "addressCountry"
+        ]
+      },
+      "hours": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "title": "Opening hours",
+        "description": "Use 24-hour times such as 09:00–17:00. Leave a day blank if you’re closed.",
+        "additionalProperties": false,
+        "properties": {
+          "monday": {
+            "type": "string",
+            "title": "Monday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          },
+          "tuesday": {
+            "type": "string",
+            "title": "Tuesday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          },
+          "wednesday": {
+            "type": "string",
+            "title": "Wednesday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          },
+          "thursday": {
+            "type": "string",
+            "title": "Thursday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          },
+          "friday": {
+            "type": "string",
+            "title": "Friday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          },
+          "saturday": {
+            "type": "string",
+            "title": "Saturday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          },
+          "sunday": {
+            "type": "string",
+            "title": "Sunday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          }
+        }
+      }
+    }
+  },
+  "files": {
+    "components/site-footer.tsx": "efa84353f84b3f2f189fd61f2df0411e413ec1a3383b150b192bfa2b5a8f7af6",
+    "components/workshop-details.tsx": "dbc95b1f154c1ba59a396c3ad9f36c661bea2082b8e68bea906308a503c37942",
+    "content/business.ts": "ecc5f241b81edce1735538a9fb3fc3203dbb99cedc94fb334bcc230d345309e5",
+    "content/fees.ts": "b0240f05995ab758df33dee735ae65c86f9074807f8e721a6fbe839b2b92e67b",
+    "site.config.json": "1d98c741c8e2018f2c99035bc3c509d0a2563a4a71ba0f987b426ef94d2b1e31"
+  },
+  "bindings": {
+    "name": {
+      "file": "site.config.json",
+      "property": "name"
+    },
+    "timeZone": {
+      "file": "site.config.json",
+      "property": "timeZone"
+    },
+    "description": {
+      "file": "site.config.json",
+      "property": "description"
+    },
+    "headline": {
+      "file": "content/business.ts",
+      "find": "\"Washers, dryers, fridges and ovens fixed in your kitchen, not hauled to the curb.\"",
+      "format": "tsValue"
+    },
+    "introduction": {
+      "file": "content/business.ts",
+      "find": "\"We repair 14 major appliance brands in your home. The first 30 minutes of diagnosis are included in the call-out fee.\"",
+      "format": "tsValue"
+    },
+    "email": {
+      "file": "content/business.ts",
+      "find": "\"workshop@brassdialrepair.com\"",
+      "format": "tsValue"
+    },
+    "phone": {
+      "file": "content/business.ts",
+      "find": "\"(612) 555-0148\"",
+      "format": "tsValue"
+    },
+    "serviceArea": {
+      "file": "content/business.ts",
+      "find": "\"Twin Cities\"",
+      "format": "tsValue"
+    },
+    "address": {
+      "file": "content/business.ts",
+      "find": "\"Stone Arch Bridge, Minneapolis, MN, US\"",
+      "format": "tsValue",
+      "capture": {
+        "pattern": "(?<street>.+), (?<city>[^,]+), (?<region>[^,]+), (?<country>[A-Z]{2})",
+        "fields": {
+          "streetAddress": "street",
+          "addressLocality": "city",
+          "addressRegion": "region",
+          "addressCountry": "country"
+        }
+      },
+      "project": {
+        "parts": [
+          {
+            "fields": [
+              "address.streetAddress",
+              "address.addressLocality",
+              "address.addressRegion",
+              "address.postalCode",
+              "address.addressCountry"
+            ],
+            "separator": ", "
+          }
+        ]
+      }
+    },
+    "hours": {
+      "file": "content/business.ts",
+      "find": "\"Mo-Fr 07:30–17:30; Sa 08:00–12:00\"",
+      "format": "tsValue",
+      "capture": {
+        "pattern": "Mo-Fr (?<weekday>[^;]+); Sa (?<saturday>[^;]+)",
+        "fields": {
+          "monday": "weekday",
+          "tuesday": "weekday",
+          "wednesday": "weekday",
+          "thursday": "weekday",
+          "friday": "weekday",
+          "saturday": "saturday"
+        }
+      },
+      "project": {
+        "parts": [
+          {
+            "fields": [
+              "hours.monday"
+            ],
+            "prefix": "Mo "
+          },
+          {
+            "fields": [
+              "hours.tuesday"
+            ],
+            "prefix": "Tu "
+          },
+          {
+            "fields": [
+              "hours.wednesday"
+            ],
+            "prefix": "We "
+          },
+          {
+            "fields": [
+              "hours.thursday"
+            ],
+            "prefix": "Th "
+          },
+          {
+            "fields": [
+              "hours.friday"
+            ],
+            "prefix": "Fr "
+          },
+          {
+            "fields": [
+              "hours.saturday"
+            ],
+            "prefix": "Sa "
+          },
+          {
+            "fields": [
+              "hours.sunday"
+            ],
+            "prefix": "Su "
+          }
+        ],
+        "separator": "; "
+      }
+    }
+  },
+  "textReplacements": [
+    {
+      "whenChanged": [
+        "address"
+      ],
+      "file": "components/workshop-details.tsx",
+      "find": "(\n  <>\n    <AddressLine>Two blocks from the Stone Arch Bridge</AddressLine>\n    <AddressLine>Minneapolis, MN</AddressLine>\n  </>\n)",
+      "project": {
+        "parts": [
+          "(\n  <>\n    <AddressLine>",
+          {
+            "fields": [
+              "address.streetAddress"
+            ]
+          },
+          "</AddressLine>\n    <AddressLine>",
+          {
+            "fields": [
+              "address.addressLocality",
+              "address.addressRegion"
+            ],
+            "separator": ", "
+          },
+          {
+            "fields": [
+              "address.postalCode"
+            ],
+            "prefix": " "
+          },
+          {
+            "fields": [
+              "address.addressCountry"
+            ],
+            "prefix": ", "
+          },
+          "</AddressLine>\n  </>\n)"
+        ],
+        "unlessEmpty": [
+          "address.streetAddress"
+        ],
+        "empty": "null"
+      }
+    },
+    {
+      "whenChanged": [
+        "address",
+        "serviceArea"
+      ],
+      "file": "content/fees.ts",
+      "find": "[\n      'Downtown Minneapolis',\n      'North Loop',\n      'Northeast',\n      'Marcy-Holmes',\n      'Uptown',\n      'Longfellow',\n      'Powderhorn',\n    ]",
+      "replace": "[]"
+    },
+    {
+      "whenChanged": [
+        "address",
+        "serviceArea"
+      ],
+      "file": "content/fees.ts",
+      "find": "[\n      'St. Paul',\n      'St. Louis Park',\n      'Edina',\n      'Richfield',\n      'Roseville',\n      'Columbia Heights',\n      'Golden Valley',\n    ]",
+      "replace": "[]"
+    },
+    {
+      "whenChanged": [
+        "address",
+        "serviceArea"
+      ],
+      "file": "content/fees.ts",
+      "find": "[\n      'Bloomington',\n      'Eden Prairie',\n      'Maple Grove',\n      'Plymouth',\n      'Woodbury',\n      'Blaine',\n      'Eagan',\n    ]",
+      "replace": "[]"
+    },
+    {
+      "whenChanged": [
+        "name",
+        "timeZone",
+        "description",
+        "headline",
+        "introduction",
+        "email",
+        "phone",
+        "serviceArea",
+        "address",
+        "hours"
+      ],
+      "file": "components/site-footer.tsx",
+      "find": " · Sample site for the Jamstacks gallery",
+      "replace": ""
+    },
+    {
+      "whenChanged": [
+        "name",
+        "timeZone",
+        "description",
+        "headline",
+        "introduction",
+        "email",
+        "phone",
+        "serviceArea",
+        "address",
+        "hours"
+      ],
+      "file": "content/fees.ts",
+      "find": "Fees are guide prices for a sample business. Repairs start only after you approve a written quote on the visit.",
+      "replace": "The fees below are guide prices. Repairs start only after you approve a written quote on the visit."
+    }
+  ]
+}

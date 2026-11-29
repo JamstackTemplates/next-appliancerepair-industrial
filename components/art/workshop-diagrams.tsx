@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
+import { businessName } from '../../content/business';
 import { zones } from '../../content/fees';
 import { Rivet } from './workshop-motifs';
 
 /** Stamped aluminium Rating Plate with four rivets and B612 Mono fields. */
 export function RatingPlate({
-  title = 'BRASS DIAL APPLIANCE REPAIR · MPLS',
+  title = businessName,
   model = 'WM3900HWA/01',
   serial = '904KWXY01482',
   volts = '120V',
@@ -75,13 +76,13 @@ export function RatingPlate({
   );
 }
 
-/** Concentric Zone Rings around a drawn Stone Arch Bridge arch silhouette. */
+/** Concentric Zone Rings around a workshop marker. */
 export function ZoneRingsDiagram({ className = 'w-full h-auto' }: { className?: string }) {
   const [z1, z2, z3] = zones;
   return (
     <svg
       role="img"
-      aria-label={`Service zone rings centered on the Stone Arch Bridge: Zone 1 $${z1.callOut}, Zone 2 $${z2.callOut}, Zone 3 $${z3.callOut}`}
+      aria-label={`Service zone rings: Zone 1 $${z1.callOut}, Zone 2 $${z2.callOut}, Zone 3 $${z3.callOut}`}
       viewBox="0 0 420 340"
       className={className}
       fill="none"
@@ -97,7 +98,7 @@ export function ZoneRingsDiagram({ className = 'w-full h-auto' }: { className?: 
       <line x1="210" y1="10" x2="210" y2="334" stroke="var(--steel-deep)" strokeWidth="1" opacity="0.28" />
       <line x1="36" y1="172" x2="384" y2="172" stroke="var(--steel-deep)" strokeWidth="1" opacity="0.28" />
 
-      {/* Stone Arch Bridge silhouette at center */}
+      {/* Workshop marker at center */}
       <g stroke="var(--ink)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path
           d="M164 176 H256 M168 176 V189 H176 A10 10 0 0 1 196 189 H202 A10 10 0 0 1 222 189 H228 A10 10 0 0 1 248 189 H252 V176"
@@ -108,7 +109,7 @@ export function ZoneRingsDiagram({ className = 'w-full h-auto' }: { className?: 
       </g>
 
       <text x="210" y="164" textAnchor="middle" fill="var(--ink)" fontFamily="var(--font-mono)" fontSize="9.5" fontWeight="700">
-        STONE ARCH
+        WORKSHOP
       </text>
 
       {/* Stamped Zone labels on the rings */}
